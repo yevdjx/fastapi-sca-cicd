@@ -1,0 +1,10 @@
+.venv/
+venv/
+.venv-clean/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+requirements-old.txt

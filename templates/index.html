@@ -1,0 +1,105 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>список товаров</title>-->
+<!--</head>-->
+<!--<body>-->
+<!--    <h1>список товаров</h1>-->
+<!--    <ul>-->
+<!--        {% for id, product in products.items() %}-->
+<!--        <li>-->
+<!--            <a href="/product/{{ id }}">{{ product.name }}</a> - {{ product.price }} руб.-->
+<!--        </li>-->
+<!--        {% endfor %}-->
+<!--    </ul>-->
+<!--    <div>-->
+<!--        <h3>недавно просмотренные:</h3>-->
+<!--        <div id="last-viewed"></div>-->
+<!--    </div>-->
+<!--    <script>-->
+<!--        // запрос для получения последних просмотренных товаров-->
+<!--        fetch('/last_viewed')-->
+<!--            .then(response => response.json())-->
+<!--            .then(data => {-->
+<!--                const container = document.getElementById('last-viewed');-->
+<!--                if (data.last_viewed.length > 0) {-->
+<!--                    container.innerHTML = data.last_viewed.join(', ');-->
+<!--                } else {-->
+<!--                    container.innerHTML = 'вы еще не смотрели товары';-->
+<!--                }-->
+<!--            });-->
+<!--    </script>-->
+<!--</body>-->
+<!--</html>-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>список товаров</title>
+    <style>
+        .cart-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cart-info">
+        <a href="/cart">Корзина (<span id="cart-count">0</span>)</a>
+    </div>
+
+    <h1>список товаров</h1>
+    <ul>
+        {% for id, product in products.items() %}
+        <li>
+            {{ product.name }} - {{ product.price }} руб.
+            <button onclick="addToCart('{{ id }}')">Добавить в корзину</button>
+            <a href="/product/{{ id }}">Подробнее</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div>
+        <h3>недавно просмотренные:</h3>
+        <div id="last-viewed"></div>
+    </div>
+
+    <script>
+        // Обновляем количество товаров в корзине
+        function updateCartCount() {
+            fetch('/cart/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('cart-count').textContent = data.count;
+                });
+        }
+
+        // Добавление в корзину
+        function addToCart(productId) {
+            fetch(`/cart/add/${productId}`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    updateCartCount();
+                });
+        }
+
+        // Получение последних просмотренных
+        fetch('/last_viewed')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('last-viewed');
+                container.innerHTML = data.last_viewed.length > 0
+                    ? data.last_viewed.join(', ')
+                    : 'вы еще не смотрели товары';
+            });
+
+        // Инициализация счетчика корзины
+        updateCartCount();
+    </script>
+</body>
+</html>

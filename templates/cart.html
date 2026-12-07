@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Корзина</title>
+</head>
+<body>
+    <h1>Ваша корзина</h1>
+    <div id="cart-items">
+        <p>Загрузка...</p>
+    </div>
+    <button onclick="clearCart()">Очистить корзину</button>
+    <a href="/">Вернуться к товарам</a>
+
+    <script>
+        // Загружаем содержимое корзины
+        fetch('/cart/')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('cart-items');
+
+                if (data.count === 0) {
+                    container.innerHTML = '<p>Корзина пуста</p>';
+                    return;
+                }
+
+                let html = `<p>Товаров: ${data.count}, Общая сумма: ${data.total} руб.</p><ul>`;
+
+                data.items.forEach(item => {
+                    html += `
+                        <li>
+                            ${item.name} - ${item.price} руб.
+                            <button onclick="removeFromCart('${item.id}')">Удалить</button>
+                        </li>
+                    `;
+                });
+
+                html += '</ul>';
+                container.innerHTML = html;
+            });
+
+        // Удаление товара
+        function removeFromCart(productId) {
+            fetch(`/cart/remove/${productId}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                });
+        }
+
+        // Очистка корзины
+        function clearCart() {
+            fetch('/cart/clear', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                });
+        }
+    </script>
+</body>
+</html>

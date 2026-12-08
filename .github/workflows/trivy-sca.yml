@@ -1,4 +1,3 @@
-
 name: Trivy SCA
 
 on:
@@ -19,7 +18,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Trivy SCA Security Gate
+      - name: Trivy Full SCA Report
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'
@@ -27,6 +26,17 @@ jobs:
           scanners: 'vuln'
           format: 'json'
           output: 'trivy-report.json'
+          severity: 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
+          exit-code: '0'
+          ignore-unfixed: false
+
+      - name: Trivy SCA Security Gate
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          format: 'table'
           severity: 'CRITICAL'
           exit-code: '1'
           ignore-unfixed: false
